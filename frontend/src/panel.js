@@ -675,6 +675,10 @@ class HomeSecurityAssistantPanel extends LitElement {
       this._render();
       return;
     }
+    if (e.target.closest('[data-copy-recs]')) {
+      this._copyRecommendations();
+      return;
+    }
     var ri = e.target.closest('[data-rec-idx]');
     if (ri) {
       var idx = parseInt(ri.dataset.recIdx, 10);

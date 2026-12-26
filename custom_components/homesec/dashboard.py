@@ -951,6 +951,10 @@ def _load_scanred_recommendations(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "detail": str(item["detail"]),
                 "priority": str(item.get("priority", "medium")),
                 "category": str(item.get("category", "scanred_app")),
+                "scan_type": str(item.get("scan_type", "Recomendaciones Scanred")),
+                "target": str(item.get("target", "")),
+                "owner": str(item.get("owner", "")),
+                "source": str(item.get("source", "")),
             }
         )
     return recommendations

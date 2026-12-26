@@ -114,12 +114,130 @@ export const recommendationsMethods = {
       });
       return html`<div class="rec-expand-panel">${hosts.length ? html`<div class="rec-expand-section"><div class="rec-expand-label">${self._t('recs.affected_hosts', 'Affected hosts')} (${hosts.length})</div><div class="rec-expand-rows">${hostRows}</div></div>` : ''}${frefs.length ? html`<div class="rec-expand-section"><div class="rec-expand-label">${self._t('recs.related_findings', 'Related findings')} (${frefs.length})</div><div class="rec-expand-rows">${findingRows}</div></div>` : ''}</div>`;
     }
-    return html`<div><div class="view-header"><h1>${this._t('recs.page_title', 'Security Recommendations')}</h1></div>${recs.map(function (r, idx) {
-      var expanded = self._expandedRec === idx;
-      var hasDetail = r.hosts && r.hosts.length || r.findings_refs && r.findings_refs.length;
-      var text = _localizedRec(r);
-      var chevron = hasDetail ? html`<span style="margin-left:auto;font-size:11px;color:var(--muted);transition:transform .15s;display:inline-block;transform:rotate(${expanded ? '90' : '0'}deg)">▶</span>` : '';
-      return html`<div class="rec-card${hasDetail ? ' rec-card-clickable' : ''}" data-rec-idx=${hasDetail ? idx : nothing}><div class="rec-icon">${icons[r.priority] || '\uD83D\uDCA1'}</div><div style="flex:1;min-width:0"><div class="rec-title">${text.title} ${self._sev(r.priority)}${chevron}</div><div class="rec-detail">${text.detail}</div>${expanded ? _recDetail(r) : ''}</div></div>`;
-    })}</div>`;
+    var priorityLabels = { critical: "CRÍTICA", high: "ALTA", medium: "MEDIA", low: "BAJA" };
+    function _groupKey(r) {
+      if (r.scan_type) return r.scan_type;
+      if (r.category && String(r.category).indexOf("scanred") === 0) return "Otros · Scanred";
+      return "Red local · HSA";
+    }
+    var groupOrder = [
+      "Aplicación web · Strix",
+      "Lógica de negocio y abuso",
+      "Exposición y accesos",
+      "Monitoreo y respuesta",
+      "Operación y respuesta",
+      "Scanred / operación de pruebas",
+      "Otros · Scanred",
+      "Red local · HSA"
+    ];
+    var groups = {};
+    recs.forEach(function (r, idx) {
+      var key = _groupKey(r);
+      if (!groups[key]) groups[key] = [];
+      groups[key].push({ r: r, idx: idx });
+    });
+    var activeGroups = groupOrder.filter(function (g) { return groups[g] && groups[g].length; });
+    Object.keys(groups).forEach(function (g) { if (activeGroups.indexOf(g) === -1) activeGroups.push(g); });
+    return html`<div><div class="view-header"><h1>${this._t('recs.page_title', 'Security Recommendations')}</h1></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="rec-detail">${this._t('recs.group_hint', 'Agrupadas por tipo de escaneo. Cada tarjeta indica para qué app y quién es responsable.')}</div>
+        <button class="btn" data-copy-recs>${this._recsCopied ? this._t('recs.copied', 'Copiado ✓') : this._t('recs.copy_all', 'Copiar todo para agente')}</button>
+      </div>
+      ${activeGroups.map(function (group) {
+        return html`<div style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:7px">${group} <span class="badge badge-dim">${groups[group].length}</span></div>
+          ${groups[group].map(function (entry) {
+            var r = entry.r, idx = entry.idx;
+            var expanded = self._expandedRec === idx;
+            var hasDetail = r.hosts && r.hosts.length || r.findings_refs && r.findings_refs.length;
+            var text = _localizedRec(r);
+            var chevron = hasDetail ? html`<span style="margin-left:auto;font-size:11px;color:var(--muted);transition:transform .15s;display:inline-block;transform:rotate(${expanded ? '90' : '0'}deg)">â–¶</span>` : '';
+            var meta = [];
+            if (r.target) meta.push("Para: " + r.target);
+            if (r.owner) meta.push("Responsable: " + r.owner);
+            if (r.source) meta.push("Origen: " + r.source);
+            if (!meta.length) {
+              meta.push("Para: Red local · HSA");
+              meta.push("Responsable: Administrador de red");
+              meta.push("Origen: HSA");
+            }
+            return html`<div class="rec-card${hasDetail ? ' rec-card-clickable' : ''}" data-rec-idx=${hasDetail ? idx : nothing}><div class="rec-icon">${icons[r.priority] || '\uD83D\uDCA1'}</div><div style="flex:1;min-width:0"><div class="rec-title">${text.title} ${self._sev(r.priority)}${chevron}</div>${meta.length ? html`<div style="font-size:10px;color:var(--muted);margin:3px 0 2px">${meta.join(' · ')}</div>` : ''}<div class="rec-detail">${text.detail}</div>${expanded ? _recDetail(r) : ''}</div></div>`;
+          })}
+        </div>`;
+      })}
+    </div>`;
+  },
+
+  _copyRecommendations() {
+    var recs = this._data && this._data.recommendations || [];
+    var priorityLabels = { critical: "CRÍTICA", high: "ALTA", medium: "MEDIA", low: "BAJA" };
+    function groupKey(r) {
+      if (r.scan_type) return r.scan_type;
+      if (r.category && String(r.category).indexOf("scanred") === 0) return "Otros · Scanred";
+      return "Red local · HSA";
+    }
+    var groups = {};
+    recs.forEach(function (r) {
+      var key = groupKey(r);
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(r);
+    });
+    var lines = [
+      "RECOMENDACIONES DE SEGURIDAD — ARTESANÍAS DE HONDURAS / SCANRED",
+      "Agrupadas por tipo de escaneo. Prioridades: CRÍTICA, ALTA, MEDIA, BAJA.",
+      ""
+    ];
+    var order = [
+      "Aplicación web · Strix",
+      "Lógica de negocio y abuso",
+      "Exposición y accesos",
+      "Monitoreo y respuesta",
+      "Operación y respuesta",
+      "Scanred / operación de pruebas",
+      "Otros · Scanred",
+      "Red local · HSA"
+    ];
+    order.filter(function (g) { return groups[g]; }).forEach(function (group) {
+      lines.push("## " + group);
+      groups[group].forEach(function (r) {
+        lines.push("- [" + (priorityLabels[r.priority] || r.priority || "MEDIA") + "] " + r.title);
+        if (r.target) lines.push("  Para: " + r.target);
+        if (r.owner) lines.push("  Responsable: " + r.owner);
+        if (r.source) lines.push("  Origen: " + r.source);
+        if (!r.target && !r.owner && !r.source) {
+          lines.push("  Para: Red local · HSA");
+          lines.push("  Responsable: Administrador de red");
+          lines.push("  Origen: HSA");
+        }
+        lines.push("  Detalle: " + (r.detail || ""));
+        lines.push("");
+      });
+    });
+    var text = lines.join("\\n");
+    var finish = function () {
+      this._recsCopied = true;
+      this._render();
+      setTimeout(function () {
+        this._recsCopied = false;
+        this._render();
+      }.bind(this), 2500);
+    }.bind(this);
+    var fallback = function () {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      finish();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(finish).catch(fallback);
+    } else {
+      fallback();
+    }
   }
 };
