@@ -5,6 +5,13 @@ trigger_scan:
     and observed IPs, without waiting for the next scheduled interval. The
     updated results are available in the dashboard within seconds of completion.
 
+stop_scan:
+  name: Stop active host scan
+  description: >
+    Cancel a manual active scan started by trigger_scan. Scheduled scans keep
+    their normal interval. Results collected before cancellation remain in the
+    dashboard.
+
 blacklist_refresh:
   name: Force refresh threat intel blocklists
   description: >

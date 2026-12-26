@@ -779,6 +779,10 @@ class HomeSecCollector:
         """Run an immediate active scan cycle outside the normal schedule."""
         await self._scanner.async_trigger_scan()
 
+    async def async_stop_scan(self) -> None:
+        """Cancel the scan currently running, keeping the periodic loop."""
+        await self._scanner.async_cancel_scan()
+
     async def async_refresh_blacklist(self) -> None:
         """Force-clear and re-download all threat-intel blocklist URLs immediately."""
         await self._resolver.async_force_refresh()

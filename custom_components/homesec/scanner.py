@@ -680,8 +680,10 @@ async def scan_network(
     ports: tuple[int, ...] = SCAN_PORTS,
     timeout: float = 1.5,
     max_concurrent: int = 8,
+    on_progress: Callable[[int, int, ScannedHost | None], None] | None = None,
 ) -> list[ScannedHost]:
     """Scan multiple hosts with a concurrency limit."""
+    target_list = list(targets)
     semaphore = asyncio.Semaphore(max_concurrent)
     results: list[ScannedHost] = []
 
@@ -689,13 +691,18 @@ async def scan_network(
         async with semaphore:
             return await scan_host(ip, ports=ports, timeout=timeout)
 
-    tasks = [_scan_one(ip) for ip in targets]
+    tasks = [_scan_one(ip) for ip in target_list]
+    done = 0
     for coro in asyncio.as_completed(tasks):
+        result: ScannedHost | None = None
         try:
             result = await coro
             results.append(result)
         except Exception as exc:  # noqa: BLE001
             _LOGGER.debug("Scan error: %s", exc)
+        done += 1
+        if on_progress is not None:
+            on_progress(done, len(target_list), result)
 
     return results
 
@@ -721,6 +728,8 @@ class NetworkScanner:
         self._ports = ports
         self._hosts: dict[str, ScannedHost] = {}
         self._task: asyncio.Task | None = None
+        self._scan_task: asyncio.Task | None = None
+        self._active_scan_task: asyncio.Task | None = None
         self._known_ips: set[str] = set()
         self._running = False
         self._on_scan_complete = on_scan_complete
@@ -729,6 +738,11 @@ class NetworkScanner:
         self._last_scan_hosts: int | None = None
         self._last_scan_status: str | None = None
         self._last_scan_targets: int | None = None
+        self._scan_running = False
+        self._scan_started_at: datetime | None = None
+        self._scan_progress_done = 0
+        self._scan_progress_total = 0
+        self._scan_progress_hosts = 0
         self._scan_lock = asyncio.Lock()
 
     def exclude_ips(self, ips: Iterable[str]) -> None:
@@ -788,13 +802,33 @@ class NetworkScanner:
         """Run an immediate scan cycle outside the normal schedule."""
         return await self._run_scan()
 
+    async def async_cancel_scan(self) -> bool:
+        """Cancel the scan currently executing, without stopping the loop."""
+        task = self._active_scan_task
+        if task is None or task.done():
+            return False
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        return True
+
     async def _scan_loop(self) -> None:
         """Repeatedly scan the network."""
         while self._running:
             try:
-                await self._run_scan()
+                self._scan_task = asyncio.create_task(self._run_scan())
+                await self._scan_task
+            except asyncio.CancelledError:
+                if not self._running:
+                    break
             except Exception:
                 _LOGGER.exception("Network scan cycle failed")
+            finally:
+                self._scan_task = None
+            if not self._running:
+                break
             await asyncio.sleep(self._scan_interval)
 
     @property
@@ -816,6 +850,26 @@ class NetworkScanner:
     @property
     def last_scan_targets(self) -> int | None:
         return self._last_scan_targets
+
+    @property
+    def scan_running(self) -> bool:
+        return self._scan_running
+
+    @property
+    def scan_started_at(self) -> datetime | None:
+        return self._scan_started_at
+
+    @property
+    def scan_progress_done(self) -> int:
+        return self._scan_progress_done
+
+    @property
+    def scan_progress_total(self) -> int:
+        return self._scan_progress_total
+
+    @property
+    def scan_progress_hosts(self) -> int:
+        return self._scan_progress_hosts
 
     async def _run_scan(self) -> dict[str, Any]:
         """Execute one full scan cycle (never two at once) and return a status payload."""
@@ -840,12 +894,34 @@ class NetworkScanner:
                 "scan_at": now.isoformat(),
             }
         _LOGGER.info("Starting network scan of %d hosts", len(targets))
-        t0 = datetime.now(UTC)
-        results = await scan_network(
-            targets,
-            ports=self._ports,
-            max_concurrent=self._max_concurrent,
-        )
+        self._scan_running = True
+        self._active_scan_task = asyncio.current_task()
+        self._scan_started_at = datetime.now(UTC)
+        self._scan_progress_done = 0
+        self._scan_progress_total = len(targets)
+        self._scan_progress_hosts = 0
+
+        def _progress(done: int, total: int, host: ScannedHost | None) -> None:
+            self._scan_progress_done = done
+            self._scan_progress_total = total
+            if host is not None and host.alive:
+                self._scan_progress_hosts += 1
+
+        t0 = self._scan_started_at
+        try:
+            results = await scan_network(
+                targets,
+                ports=self._ports,
+                max_concurrent=self._max_concurrent,
+                on_progress=_progress,
+            )
+        except asyncio.CancelledError:
+            self._last_scan_status = "cancelled"
+            raise
+        finally:
+            self._scan_running = False
+            if self._active_scan_task is asyncio.current_task():
+                self._active_scan_task = None
         for host in results:
             self._hosts[host.ip] = host
         self._last_scan_at = datetime.now(UTC)

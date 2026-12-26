@@ -86,6 +86,34 @@ export const settingsMethods = {
     return html`<div><div class="view-header"><h1>${this._t('settings.title', 'Settings')}</h1><div style="font-size:11px;color:var(--muted)">${this._t('settings.subtitle', 'Changes take effect after reloading the integration.')}</div></div>${msgHtml}${dirtyHtml}${fieldsHtml}<div style="margin-top:6px"><button class="btn" data-settings-save style="padding:6px 18px;font-size:12px">${this._t('settings.save', 'Save settings')}</button> <button class="btn" data-settings-reset style="font-size:11px;opacity:.6">${this._t('settings.reload_server', 'Reload from server')}</button></div>${linksCard}</div>`;
   },
 
+  _settingsOriginalValue(key) {
+    var data = this._settingsData || {};
+    var config = data.config || {};
+    if (Object.prototype.hasOwnProperty.call(config, key)) return config[key];
+    var schema = data.schema || [];
+    for (var i = 0; i < schema.length; i++) {
+      var fields = schema[i].fields || [];
+      for (var j = 0; j < fields.length; j++) {
+        if (fields[j].key === key) {
+          return fields[j].default !== undefined ? fields[j].default : '';
+        }
+      }
+    }
+    return '';
+  },
+
+  _settingsTrackValue(key, value) {
+    this._settingsDraft = this._settingsDraft || {};
+    if (String(value) === String(this._settingsOriginalValue(key))) {
+      delete this._settingsDraft[key];
+    } else {
+      this._settingsDraft[key] = value;
+    }
+    this._settingsDirty = Object.keys(this._settingsDraft).length > 0;
+    if (this._settingsDirty) this._registerBeforeUnload();
+    else this._unregisterBeforeUnload();
+  },
+
   _onSettingsSave() {
     var self = this;
     var schema = this._settingsData && this._settingsData.schema || [];

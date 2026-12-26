@@ -754,10 +754,7 @@ class HomeSecurityAssistantPanel extends LitElement {
     if (e.target && e.target.id && e.target.id.indexOf('hsa-setting-') === 0) {
       if (e.target.type === 'checkbox') return;
       var key = e.target.id.slice('hsa-setting-'.length);
-      this._settingsDraft = this._settingsDraft || {};
-      this._settingsDraft[key] = e.target.value;
-      this._settingsDirty = true;
-      this._registerBeforeUnload();
+      this._settingsTrackValue(key, e.target.value);
       return;
     }
     if (e.target.id === 'hsa-host-filter') {
@@ -798,10 +795,7 @@ class HomeSecurityAssistantPanel extends LitElement {
   _onChange(e) {
     if (e.target && e.target.id && e.target.id.indexOf('hsa-setting-') === 0) {
       var key = e.target.id.slice('hsa-setting-'.length);
-      this._settingsDraft = this._settingsDraft || {};
-      this._settingsDraft[key] = e.target.type === 'checkbox' ? !!e.target.checked : e.target.value;
-      this._settingsDirty = true;
-      this._registerBeforeUnload();
+      this._settingsTrackValue(key, e.target.type === 'checkbox' ? !!e.target.checked : e.target.value);
       return;
     }
     if (e.target.id === 'hsa-ext-pagesize') {

@@ -230,6 +230,11 @@ def build_dashboard_payload(
     scan_hosts_found: int | None = None
     scan_last_status: str | None = None
     scan_last_targets: int | None = None
+    scan_running: bool = False
+    scan_started_at: str | None = None
+    scan_progress_done: int = 0
+    scan_progress_total: int = 0
+    scan_progress_hosts: int = 0
 
     baseline_anomalies: list[dict[str, Any]] = []
     baseline_status: dict[str, Any] = {}
@@ -362,6 +367,13 @@ def build_dashboard_payload(
             scan_last_status = scanner.last_scan_status
         if scanner.last_scan_targets is not None:
             scan_last_targets = scanner.last_scan_targets
+        if scanner.scan_running:
+            scan_running = True
+            if scanner.scan_started_at is not None:
+                scan_started_at = scanner.scan_started_at.isoformat()
+            scan_progress_done = scanner.scan_progress_done
+            scan_progress_total = scanner.scan_progress_total
+            scan_progress_hosts = scanner.scan_progress_hosts
         # The newest download in the NVD cache counts too: results restored
         # from storage (or fetched before the first full cycle ends) are real
         nvd_ts = max(
@@ -577,6 +589,11 @@ def build_dashboard_payload(
         "scan_hosts_found": scan_hosts_found,
         "scan_last_status": scan_last_status,
         "scan_last_targets": scan_last_targets,
+        "scan_running": scan_running,
+        "scan_started_at": scan_started_at,
+        "scan_progress_done": scan_progress_done,
+        "scan_progress_total": scan_progress_total,
+        "scan_progress_hosts": scan_progress_hosts,
         "scan_interval": int(get_entry_value(
             list(entries.values())[0]["entry"], CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
         )) if entries else None,

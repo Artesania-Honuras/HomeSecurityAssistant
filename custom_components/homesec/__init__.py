@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 import logging
 from typing import Any
@@ -37,6 +38,7 @@ _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 SERVICE_TRIGGER_SCAN = "trigger_scan"
+SERVICE_STOP_SCAN = "stop_scan"
 SERVICE_NVD_REFRESH = "nvd_refresh"
 SERVICE_BLACKLIST_REFRESH = "blacklist_refresh"
 SERVICE_START_BASELINE_TRAINING = "start_baseline_training"
@@ -57,6 +59,7 @@ class HomeSecRuntimeData:
     applied_settings: dict[str, Any] = field(default_factory=dict)
     # Last persisted dashboard top lists (loaded lazily by the dashboard view)
     chart_state: dict[str, Any] | None = None
+    manual_scan_task: asyncio.Task | None = None
 
 
 type HomeSecConfigEntry = ConfigEntry[HomeSecRuntimeData]
@@ -89,14 +92,30 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         # A full scan can take minutes: run it in the background and return.
         for entry in loaded_entries(hass):
             runtime = entry.runtime_data
+            if runtime.manual_scan_task is not None and not runtime.manual_scan_task.done():
+                continue
 
             async def _scan_then_refresh(runtime: HomeSecRuntimeData = runtime) -> None:
                 await runtime.collector.async_trigger_scan()
                 await runtime.coordinator.async_request_refresh()
 
-            entry.async_create_background_task(
+            runtime.manual_scan_task = entry.async_create_background_task(
                 hass, _scan_then_refresh(), name="homesec_manual_scan"
             )
+
+    async def _handle_stop_scan(call: ServiceCall) -> None:
+        for entry in loaded_entries(hass):
+            runtime = entry.runtime_data
+            task = runtime.manual_scan_task
+            if task is not None and not task.done():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+            await runtime.collector.async_stop_scan()
+            runtime.manual_scan_task = None
+            await runtime.coordinator.async_request_refresh()
 
     async def _handle_nvd_refresh(call: ServiceCall) -> None:
         await _for_each(call, "async_nvd_refresh")
@@ -118,6 +137,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     for name, handler in (
         (SERVICE_TRIGGER_SCAN, _handle_trigger_scan),
+        (SERVICE_STOP_SCAN, _handle_stop_scan),
         (SERVICE_NVD_REFRESH, _handle_nvd_refresh),
         (SERVICE_BLACKLIST_REFRESH, _handle_blacklist_refresh),
         (SERVICE_START_BASELINE_TRAINING, _handle_start_baseline_training),
