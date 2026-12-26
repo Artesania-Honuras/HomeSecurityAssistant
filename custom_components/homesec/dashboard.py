@@ -405,6 +405,7 @@ def build_dashboard_payload(
         total_datagrams,
         parsed_datagrams,
     )
+    recommendations.extend(_load_scanred_recommendations(hass))
     connections = sorted(all_connections, key=lambda connection: connection.get("octets", 0), reverse=True)[:120]
 
     # ── New aggregate statistics ─────────────────────────────────────────
@@ -925,6 +926,34 @@ def _build_recommendations(
         )
 
     return recommendations[:8]
+
+
+def _load_scanred_recommendations(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """Read app-level security recommendations managed by Scanred."""
+    path = Path(hass.config.path("scanred_recommendations.json"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning("No se pudo cargar scanred_recommendations.json: %s", err)
+        return []
+    if not isinstance(data, list):
+        _LOGGER.warning("scanred_recommendations.json debe ser una lista")
+        return []
+    recommendations: list[dict[str, Any]] = []
+    for item in data:
+        if not isinstance(item, dict) or not item.get("title") or not item.get("detail"):
+            continue
+        recommendations.append(
+            {
+                "title": str(item["title"]),
+                "detail": str(item["detail"]),
+                "priority": str(item.get("priority", "medium")),
+                "category": str(item.get("category", "scanred_app")),
+            }
+        )
+    return recommendations
 
 
 async def async_dashboard_payload(
