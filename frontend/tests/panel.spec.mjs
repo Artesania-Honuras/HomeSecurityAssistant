@@ -354,17 +354,27 @@ test("settings: edit, save and unsaved-changes guard", async ({ page }) => {
   await checkClean(page, errors);
 });
 
-test("settings: clicking and scrolling does not mark changes", async ({ page }) => {
+test("settings: viewing and scrolling does not mark changes", async ({ page }) => {
   const { panel, errors } = await openPanel(page, { view: "settings" });
+  await expect(panel.locator("#hsa-setting-stats_top_n")).toBeVisible();
+  expect(await panel.evaluate((el) => el._settingsDirty)).toBe(false);
+  expect(await panel.evaluate((el) => el._settingsDraft)).toEqual({});
+
   const num = panel.locator("#hsa-setting-scan_port_threshold");
-  await expect(num).toBeVisible();
+  await num.scrollIntoViewIfNeeded();
   const before = await num.inputValue();
   await num.click();
   await page.mouse.wheel(0, 120);
   await expect(num).toHaveValue(before);
   expect(await panel.evaluate((el) => el._settingsDirty)).toBe(false);
-  await panel.locator("#hsa-setting-netflow_allowed_exporters").click();
-  await panel.locator(".view-header h1").click();
+
+  const originalScanner = await panel.locator("#hsa-setting-enable_scanner").isChecked();
+  await panel.locator("#hsa-setting-enable_scanner").click();
+  expect(await panel.evaluate((el) => el._settingsDirty)).toBe(true);
+  await panel.locator("#hsa-setting-enable_scanner").click();
+  expect(await panel.evaluate((el) => el._settingsDirty)).toBe(false);
+  expect(await panel.locator("#hsa-setting-enable_scanner").isChecked()).toBe(originalScanner);
+
   await panel.locator('.nav-item[data-view="overview"]').click();
   await expect(panel.locator("#hsa-unsaved-modal")).toHaveCount(0);
   await expect(panel.locator('.nav-item.active[data-view="overview"]')).toBeVisible();

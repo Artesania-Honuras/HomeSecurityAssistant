@@ -104,10 +104,26 @@ export const settingsMethods = {
 
   _settingsTrackValue(key, value) {
     this._settingsDraft = this._settingsDraft || {};
-    if (String(value) === String(this._settingsOriginalValue(key))) {
+    var original = this._settingsOriginalValue(key);
+
+    // Boolean and number inputs can emit input/change while the UI is
+    // rendering or while focus is being restored. Only a value that differs
+    // from the original server value is a real Settings edit.
+    var originalValue = typeof original === 'boolean'
+      ? original
+      : typeof original === 'number'
+        ? original
+        : String(original);
+    var nextValue = typeof original === 'boolean'
+      ? !!value
+      : typeof original === 'number'
+        ? Number(value)
+        : String(value);
+
+    if (Object.is(nextValue, originalValue)) {
       delete this._settingsDraft[key];
     } else {
-      this._settingsDraft[key] = value;
+      this._settingsDraft[key] = nextValue;
     }
     this._settingsDirty = Object.keys(this._settingsDraft).length > 0;
     if (this._settingsDirty) this._registerBeforeUnload();
