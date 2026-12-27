@@ -269,6 +269,41 @@ test("vulnerabilities: detail modal, sort and search", async ({ page }) => {
   await checkClean(page, errors);
 });
 
+test("vulnerabilities: defaults to detected hosts and toggles to NVD catalog", async ({ page }) => {
+  const { panel, errors } = await openPanel(page, { view: "vulnerabilities" });
+  await expect(panel.locator('[data-vuln-mode="detected"]')).toHaveClass(/active/);
+  await expect(panel.locator('[data-vuln-detail="CVE-2024-6387"]')).toHaveCount(0);
+  await expect(panel.locator('[data-vuln-detail="CVE-2023-51385"]')).toBeVisible();
+  await panel.locator('[data-vuln-mode="catalog"]').first().click();
+  await expect(panel.locator('[data-vuln-mode="catalog"]')).toHaveClass(/active/);
+  await expect(panel.locator('[data-vuln-detail="CVE-2024-6387"]')).toBeVisible();
+  await panel.locator('[data-vuln-detail="CVE-2024-6387"]').click();
+  await expect(panel.locator("#hsa-vuln-modal")).toContainText("Not detected on this network");
+  await checkClean(page, errors);
+});
+
+test("vulnerabilities: empty detected state points to the NVD catalog", async ({ page }) => {
+  const { panel, errors } = await openPanel(page, { view: "vulnerabilities" });
+  await page.evaluate(() => {
+    const p = window.__panel;
+    const vulns = (p._vulnData.vulnerabilities || []).map((v) => ({ ...v, affected_hosts: [] }));
+    p._vulnData = {
+      vulnerabilities: vulns,
+      total: vulns.length,
+      detected_cves: 0,
+      kev_matches: p._vulnData.kev_matches,
+      kev_total: p._vulnData.kev_total,
+    };
+    p._vulnMode = "detected";
+    p._render();
+  });
+  await expect(panel.locator(".empty-state")).toContainText("No vulnerabilities detected on your network");
+  await expect(panel.locator("[data-vuln-detail]")).toHaveCount(0);
+  await panel.locator('.empty-state [data-vuln-mode="catalog"]').click();
+  await expect(panel.locator("[data-vuln-detail]").first()).toBeVisible();
+  await checkClean(page, errors);
+});
+
 test("statistics: switch charts to list mode", async ({ page }) => {
   const { panel, errors } = await openPanel(page, { view: "statistics" });
   const toggles = panel.locator('[data-statstoggle$=":bar"], [data-statstoggle$=":list"]');

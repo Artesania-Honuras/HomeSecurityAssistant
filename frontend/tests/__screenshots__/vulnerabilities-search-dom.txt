@@ -92,6 +92,11 @@
         <input class=search-bar data-vuln-search= placeholder=Search CVE, port, service, CPE, keyword… type=text value=openssh>
         <button class=btn data-vuln-refresh=>
           #↻ Refresh
+    <div class=row-gap style=margin-bottom: 10px;>
+      <button class=btn active data-vuln-mode=detected>
+        #Detected on my network (6)
+      <button class=btn data-vuln-mode=catalog>
+        #NVD catalog (reference) (1)
     <div class=tldr-bar>
       <span>
         <strong>
@@ -103,11 +108,11 @@
         # detected on network
       <span>
         <strong>
-          #1
+          #0
         # in CISA KEV
       <span>
         <strong>
-          #3
+          #2
         # matching results
     <div class=dim style=font-size: 11px; line-height: 1.5; margin: -4px 2px 12px;>
       #⚠️ CVE matches are based on the product and version reported in service banners. Distributions such as Ubuntu, Debian or RHEL often backport security fixes without changing the upstream version, so a match may be a false positive. Check your vendor’s security tracker and dismiss findings that do not apply.
@@ -191,27 +196,3 @@
             <td>
             <td style=font-size: 11px; color: var(--muted);>
               #OpenSSH < 9.6 OS command injection via expansion tokens in user/host names.
-          <tr>
-            <td>
-              <a class=ext-report-link data-vuln-detail=CVE-2024-6387 style=cursor: pointer; title=View details>
-                #CVE-2024-6387
-            <td style=font-size: 10px; color: var(--muted); white-space: nowrap;>
-              #2024-07-01
-            <td>
-              <span class=badge badge-high>
-                #8.1
-            <td>
-              <span class=badge badge-HIGH>
-                #HIGH
-            <td>
-              #—
-            <td>
-              #—
-            <td>
-              <span class=dim style=font-size: 10px;>
-                #not detected
-            <td>
-              <span class=badge badge-critical title=CISA Known Exploited Vulnerability>
-                #KEV
-            <td style=font-size: 11px; color: var(--muted);>
-              #regreSSHion race condition

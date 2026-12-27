@@ -37,10 +37,20 @@ export const vulnerabilitiesMethods = {
       kev_total: 0
     };
     var allVulns = d.vulnerabilities || [];
+    var detectedVulns = allVulns.filter(function (v) {
+      return (v.affected_hosts || []).length > 0;
+    });
+    var catalogOnlyVulns = allVulns.filter(function (v) {
+      return !(v.affected_hosts || []).length;
+    });
+    var detectedCount = detectedVulns.length;
+    var catalogCount = catalogOnlyVulns.length;
+    var mode = this._vulnMode === 'catalog' ? 'catalog' : 'detected';
+    var baseVulns = mode === 'catalog' ? allVulns : detectedVulns;
     var q = this._vulnFilter.toLowerCase().trim();
-    var filtered = allVulns;
+    var filtered = baseVulns;
     if (q) {
-      filtered = allVulns.filter(function (v) {
+      filtered = baseVulns.filter(function (v) {
         return (v.cve_id || '').toLowerCase().indexOf(q) !== -1 || (v.summary || '').toLowerCase().indexOf(q) !== -1 || (v.severity || '').toLowerCase().indexOf(q) !== -1 || (v.services || []).some(function (s) {
           return s.toLowerCase().indexOf(q) !== -1;
         }) || (v.ports || []).some(function (p) {
@@ -107,7 +117,11 @@ export const vulnerabilitiesMethods = {
       if (cvss >= 4) return 'medium';
       return 'low';
     }
-    var header = html`<div class="view-header"><h1>${this._t('vuln.page_title', 'Vulnerability Browser')}</h1><div class="row-gap"><input class="search-bar" type="text" placeholder="${this._t('vuln.search_placeholder', 'Search CVE, port, service, CPE, keyword…')}" value="${this._vulnFilter}" data-vuln-search /><button class="btn" data-vuln-refresh>${this._t('vuln.refresh', '↻ Refresh')}</button></div></div><div class="tldr-bar"><span><strong>${d.total}</strong> ${this._t('vuln.stat_cves_db', 'CVEs in database')}</span><span><strong>${d.detected_cves || 0}</strong> ${this._t('vuln.stat_detected_network', 'detected on network')}</span><span><strong>${d.kev_matches}</strong> ${this._t('vuln.stat_in_kev', 'in CISA KEV')}</span><span><strong>${total}</strong> ${this._t('vuln.stat_matching', 'matching results')}</span></div>${this._bannerDisclaimer('margin:-4px 2px 12px')}`;
+    var kevDetected = detectedVulns.filter(function (v) {
+      return v.in_kev;
+    }).length;
+    var kevShown = mode === 'catalog' ? d.kev_matches || 0 : kevDetected;
+    var header = html`<div class="view-header"><h1>${this._t('vuln.page_title', 'Vulnerability Browser')}</h1><div class="row-gap"><input class="search-bar" type="text" placeholder="${this._t('vuln.search_placeholder', 'Search CVE, port, service, CPE, keyword…')}" value="${this._vulnFilter}" data-vuln-search /><button class="btn" data-vuln-refresh>${this._t('vuln.refresh', '↻ Refresh')}</button></div></div><div class="row-gap" style="margin-bottom:10px"><button class="btn${mode === 'detected' ? ' active' : ''}" data-vuln-mode="detected">${this._t('vuln.mode_detected', 'Detected on my network')} (${detectedCount})</button><button class="btn${mode === 'catalog' ? ' active' : ''}" data-vuln-mode="catalog">${this._t('vuln.mode_catalog', 'NVD catalog (reference)')} (${catalogCount})</button></div><div class="tldr-bar"><span><strong>${d.total}</strong> ${this._t('vuln.stat_cves_db', 'CVEs in database')}</span><span><strong>${detectedCount}</strong> ${this._t('vuln.stat_detected_network', 'detected on network')}</span><span><strong>${kevShown}</strong> ${this._t('vuln.stat_in_kev', 'in CISA KEV')}</span><span><strong>${total}</strong> ${this._t('vuln.stat_matching', 'matching results')}</span></div>${mode === 'catalog' ? html`<div class="card" style="padding:10px 14px;margin-bottom:12px;border-color:rgba(255,179,71,.35);background:rgba(255,179,71,.07)"><div style="font-size:11px;line-height:1.5;color:#ffce54">⚠️ ${this._t('vuln.catalog_notice', 'Reference catalog only: these CVEs come from the NVD cache and are not associated with any host on your network. Seeing a CVE here does not mean your network is affected.')}</div></div>` : ''}${this._bannerDisclaimer('margin:-4px 2px 12px')}`;
     var thead = html`<thead><tr>${function () {
       var cols = [{
         key: 'cve_id',
@@ -162,7 +176,22 @@ export const vulnerabilitiesMethods = {
       rows.push(html`<tr><td>${cveBtn}</td><td style="font-size:10px;color:var(--muted);white-space:nowrap">${published}</td><td><span class="badge badge-${sc}">${cvss.toFixed(1)}</span></td><td>${self._sev(v.severity || sc)}</td><td>${services}</td><td>${ports}</td><td>${hostsStr}</td><td>${kevBadge}</td><td style="font-size:11px;color:var(--muted)">${summary}</td></tr>`);
     });
     var pagination = pages > 1 ? html`<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px"><button class="btn" data-vuln-page="${Math.max(1, this._vulnPage - 1)}" ?disabled=${this._vulnPage <= 1}>${this._t('vuln.prev', '◀ Prev')}</button><span class="dim" style="font-size:12px">${this._t('vuln.page', 'Page')} ${this._vulnPage} ${this._t('vuln.of', 'of')} ${pages}</span><button class="btn" data-vuln-page="${Math.min(pages, this._vulnPage + 1)}" ?disabled=${this._vulnPage >= pages}>${this._t('vuln.next', 'Next ▶')}</button></div>` : '';
-    return html`<div>${header}<div class="card table-card"><table class="data-table">${thead}<tbody>${rows}</tbody></table></div>${pagination}</div>`;
+    var emptyState = '';
+    if (!total) {
+      if (mode === 'detected') {
+        if (q) {
+          emptyState = html`<div class="empty-state card" style="min-height:160px"><div class="empty-icon">✓</div><p>${this._t('vuln.no_matches_detected', 'No detected vulnerability matches your search.')}</p><p class="dim" style="max-width:600px;font-size:12px">${this._t('vuln.catalog_search_hint', 'You can search for that term in the NVD reference catalog.')}</p><button class="btn" data-vuln-mode="catalog">${this._t('vuln.view_catalog', 'Open NVD catalog')} (${catalogCount})</button></div>`;
+        } else {
+          emptyState = html`<div class="empty-state card" style="min-height:180px"><div class="empty-icon">✓</div><p><strong>${this._t('vuln.none_detected_title', 'No vulnerabilities detected on your network')}</strong></p><p class="dim" style="max-width:640px;font-size:12px;line-height:1.5">${this._t('vuln.none_detected_detail', 'No scanned service or version matches a known CVE. The NVD reference catalog contains {n} entries that are not associated with your devices.').replace('{n}', String(catalogCount))}</p><button class="btn" data-vuln-mode="catalog">${this._t('vuln.view_catalog', 'Open NVD catalog')} (${catalogCount})</button></div>`;
+        }
+      } else if (q) {
+        emptyState = html`<div class="empty-state card" style="min-height:140px"><p>${this._t('vuln.no_matches_catalog', 'No catalog CVE matches your search.')}</p></div>`;
+      } else {
+        emptyState = html`<div class="empty-state card" style="min-height:140px"><p>${this._t('vuln.catalog_empty', 'The NVD reference catalog is empty.')}</p></div>`;
+      }
+    }
+    var body = total ? html`<div class="card table-card"><table class="data-table">${thead}<tbody>${rows}</tbody></table></div>${pagination}` : emptyState;
+    return html`<div>${header}${body}</div>`;
   },
 
   _openVulnDetail(cveId) {

@@ -56,6 +56,7 @@ class HomeSecurityAssistantPanel extends LitElement {
     this._lookupResult = null;
     this._vulnData = null;
     this._vulnLoading = false;
+    this._vulnMode = 'detected';
     this._vulnFilter = '';
     this._vulnPage = 1;
     this._vulnPageSize = 25;
@@ -306,7 +307,12 @@ class HomeSecurityAssistantPanel extends LitElement {
     this._lookupResult = null;
     this._lookupIP = null;
     this._extIPDetail = null;
-    if (this._view === 'vulnerabilities') this._vulnData = null;
+    if (this._view === 'vulnerabilities') {
+      this._vulnData = null;
+      this._vulnMode = 'detected';
+      this._vulnFilter = '';
+      this._vulnPage = 1;
+    }
     if (v === 'settings') {
       this._settingsData = null;
       this._settingsMsg = '';
@@ -585,6 +591,13 @@ class HomeSecurityAssistantPanel extends LitElement {
     var es = e.target.closest('[data-extsort]');
     if (es) {
       this._setExtSort(es.dataset.extsort);
+      return;
+    }
+    var vm = e.target.closest('[data-vuln-mode]');
+    if (vm) {
+      this._vulnMode = vm.dataset.vulnMode === 'catalog' ? 'catalog' : 'detected';
+      this._vulnPage = 1;
+      this._render();
       return;
     }
     var vs = e.target.closest('[data-vulnsort]');
