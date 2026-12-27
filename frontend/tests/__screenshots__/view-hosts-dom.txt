@@ -102,6 +102,9 @@
             <th class=sortable-th data-hostsort=name>
               #Name
               <span class=sort-arrow>
+            <th class=sortable-th data-hostsort=mac>
+              #MAC
+              <span class=sort-arrow>
             <th class=sortable-th data-hostsort=os>
               #OS
               <span class=sort-arrow>
@@ -131,6 +134,9 @@
                 #—
               <button class=btn data-editname=192.168.1.10>
                 #Rename
+            <td>
+              <span class=dim>
+                #—
             <td>
               <span style=font-size: 11px;>
                 #linux/unix
@@ -168,7 +174,7 @@
             <td>
               #24.0 KB
           <tr class=detail-row id=hsa-dr-192-168-1-10 style=display: none;>
-            <td colspan=8>
+            <td colspan=9>
               <div class=host-detail-wrap>
                 <div>
                   <div class=health-row>
@@ -313,6 +319,9 @@
               <button class=btn data-editname=192.168.1.11>
                 #Rename
             <td>
+              <span class=dim>
+                #—
+            <td>
               <span style=font-size: 11px;>
                 #windows
             <td>
@@ -349,7 +358,7 @@
             <td>
               #39.6 KB
           <tr class=detail-row id=hsa-dr-192-168-1-11 style=display: none;>
-            <td colspan=8>
+            <td colspan=9>
               <div class=host-detail-wrap>
                 <div>
                   <div class=health-row>
@@ -472,6 +481,9 @@
               <span class=dim style=font-size: 9px;>
                 #(manual)
             <td>
+              <span class=dim>
+                #—
+            <td>
               <span style=font-size: 11px;>
                 #embedded
             <td>
@@ -508,7 +520,7 @@
             <td>
               #63.1 KB
           <tr class=detail-row id=hsa-dr-192-168-1-12 style=display: none;>
-            <td colspan=8>
+            <td colspan=9>
               <div class=host-detail-wrap>
                 <div>
                   <div class=health-row>
@@ -620,6 +632,9 @@
               <button class=btn data-editname=192.168.1.13>
                 #Rename
             <td>
+              <span class=dim>
+                #—
+            <td>
               <span style=font-size: 11px;>
                 #linux/unix
             <td>
@@ -658,7 +673,7 @@
             <td>
               #78.6 KB
           <tr class=detail-row id=hsa-dr-192-168-1-13 style=display: none;>
-            <td colspan=8>
+            <td colspan=9>
               <div class=host-detail-wrap>
                 <div>
                   <div class=health-row>
@@ -770,6 +785,9 @@
               <button class=btn data-editname=192.168.1.14>
                 #Rename
             <td>
+              <span class=dim>
+                #—
+            <td>
               <span style=font-size: 11px;>
                 #embedded
             <td>
@@ -806,7 +824,7 @@
             <td>
               #98.2 KB
           <tr class=detail-row id=hsa-dr-192-168-1-14 style=display: none;>
-            <td colspan=8>
+            <td colspan=9>
               <div class=host-detail-wrap>
                 <div>
                   <div class=health-row>

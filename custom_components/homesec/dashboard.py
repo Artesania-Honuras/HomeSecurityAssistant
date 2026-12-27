@@ -389,6 +389,7 @@ def build_dashboard_payload(
     first = next(iter(entries.values()), None)
     role_overrides = first["runtime"].role_overrides if first else {}
     name_overrides = first["runtime"].name_overrides if first else {}
+    mac_table = _load_scanred_mac_table(hass)
     for device in all_devices:
         ip = device.get("ip", "")
         if ip in role_overrides:
@@ -396,6 +397,12 @@ def build_dashboard_payload(
             device["confidence"] = "manual"
         if ip in name_overrides:
             device["display_name"] = name_overrides[ip]
+        mac_entry = mac_table.get(ip)
+        if isinstance(mac_entry, dict):
+            if not device.get("mac_address"):
+                device["mac_address"] = mac_entry.get("mac", "")
+            if not device.get("manufacturer"):
+                device["manufacturer"] = mac_entry.get("manufacturer", "")
 
     recommendations = _build_recommendations(
         all_devices,
@@ -958,6 +965,33 @@ def _load_scanred_recommendations(hass: HomeAssistant) -> list[dict[str, Any]]:
             }
         )
     return recommendations
+
+
+def _load_scanred_mac_table(hass: HomeAssistant) -> dict[str, dict[str, str]]:
+    """Read IP -> {mac, manufacturer} generated from the SOC ARP table."""
+    path = Path(hass.config.path("scanred_mac_table.json"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning("No se pudo cargar scanred_mac_table.json: %s", err)
+        return {}
+    if not isinstance(data, dict):
+        _LOGGER.warning("scanred_mac_table.json debe ser un objeto")
+        return {}
+    table: dict[str, dict[str, str]] = {}
+    for ip, entry in data.items():
+        if not isinstance(entry, dict):
+            continue
+        mac = str(entry.get("mac") or "").strip().lower()
+        if not mac:
+            continue
+        table[str(ip)] = {
+            "mac": mac,
+            "manufacturer": str(entry.get("manufacturer") or "").strip(),
+        }
+    return table
 
 
 async def async_dashboard_payload(

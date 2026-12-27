@@ -14,6 +14,9 @@ export const hostsMethods = {
       key: 'name',
       label: this._t('hosts.col_name', 'Name')
     }, {
+      key: 'mac',
+      label: this._t('hosts.col_mac', 'MAC')
+    }, {
       key: 'os',
       label: 'OS'
     }, {
@@ -51,11 +54,11 @@ export const hostsMethods = {
   _hostRows() {
     var netflowEnabledRaw2 = this._data && this._data.netflow_listener_enabled;
     var netflowEnabled = netflowEnabledRaw2 === true || netflowEnabledRaw2 === 'true' || netflowEnabledRaw2 === 1 || netflowEnabledRaw2 === '1';
-    var colCount = netflowEnabled ? 8 : 7;
+    var colCount = netflowEnabled ? 9 : 8;
     var q = this._hostFilter.toLowerCase();
     var devices = (this._data && this._data.devices || []).filter(function (d) {
       if (!d.alive && !d.enriched) return false;
-      return !q || (d.ip || '').indexOf(q) >= 0 || (d.display_name || '').toLowerCase().indexOf(q) >= 0 || (d.hostname || '').toLowerCase().indexOf(q) >= 0 || (d.probable_role || '').indexOf(q) >= 0;
+      return !q || (d.ip || '').indexOf(q) >= 0 || (d.display_name || '').toLowerCase().indexOf(q) >= 0 || (d.hostname || '').toLowerCase().indexOf(q) >= 0 || (d.mac_address || '').toLowerCase().indexOf(q) >= 0 || (d.manufacturer || '').toLowerCase().indexOf(q) >= 0 || (d.probable_role || '').indexOf(q) >= 0;
     });
     if (!devices.length) return html`<tr><td colspan="${colCount}"><div class="empty-state"><div class="empty-icon">🔍</div><p>${this._t('hosts.no_match', 'No hosts match the filter')}</p></div></td></tr>`;
     var sortKey = this._hostSort;
@@ -72,6 +75,9 @@ export const hostsMethods = {
       } else if (sortKey === 'name') {
         va = (a.display_name || a.hostname || '').toLowerCase();
         vb = (b.display_name || b.hostname || '').toLowerCase();
+      } else if (sortKey === 'mac') {
+        va = (a.mac_address || '').toLowerCase();
+        vb = (b.mac_address || '').toLowerCase();
       } else if (sortKey === 'os') {
         va = (a.os_guess || '').toLowerCase();
         vb = (b.os_guess || '').toLowerCase();
@@ -126,7 +132,8 @@ export const hostsMethods = {
       roleOpts.push(html`<option value="__custom__">custom…</option>`);
       var roleSelect = html`<select class="role-select" data-roleip="${d.ip}" title="Click to change role">${roleOpts}</select>${isOverride ? html` <span class="dim" style="font-size:9px">${self._t('hosts.manual', '(manual)')}</span>` : ''}`;
       var nameCell = html`${name ? html`<strong>${name}</strong>` : html`<span class="dim">—</span>`} <button class="btn" data-editname="${d.ip}">${self._t('hosts.rename', 'Rename')}</button>${isNameOverride ? html` <span class="dim" style="font-size:9px">${self._t('hosts.manual', '(manual)')}</span>` : ''}`;
-      return html`<tr class="expandable" data-ip="${d.ip}"><td><span style="color:${alive};font-size:8px">●</span> <span class="ip">${d.ip}</span></td><td>${nameCell}</td><td><span style="font-size:11px">${d.os_guess || '\u2014'}</span></td><td>${roleSelect}</td><td style="font-size:11px;font-family:monospace">${ports}</td><td>${vulns ? html`<span class="badge badge-high">${vulns} CVE${vulns > 1 ? 's' : ''}</span>` : html`<span class="dim">—</span>`}</td><td style="font-variant-numeric:tabular-nums">${d.ping_ms != null ? d.ping_ms.toFixed(1) + ' ms' : d.alive ? 'alive' : '\u2014'}</td>${netflowEnabled ? html`<td>${self._bytes(d.total_octets)}</td>` : ''}</tr><tr class="detail-row" id="${id}" style="display:none"><td colspan="${colCount}">${self._hostDetail(d)}</td></tr>`;
+      var macCell = html`${d.mac_address ? html`<span style="font-size:10px;font-family:monospace">${d.mac_address}</span>${d.manufacturer ? html`<div class="dim" style="font-size:9px">${d.manufacturer}</div>` : ''}` : html`<span class="dim">\u2014</span>`}`;
+      return html`<tr class="expandable" data-ip="${d.ip}"><td><span style="color:${alive};font-size:8px">●</span> <span class="ip">${d.ip}</span></td><td>${nameCell}</td><td>${macCell}</td><td><span style="font-size:11px">${d.os_guess || '\u2014'}</span></td><td>${roleSelect}</td><td style="font-size:11px;font-family:monospace">${ports}</td><td>${vulns ? html`<span class="badge badge-high">${vulns} CVE${vulns > 1 ? 's' : ''}</span>` : html`<span class="dim">—</span>`}</td><td style="font-variant-numeric:tabular-nums">${d.ping_ms != null ? d.ping_ms.toFixed(1) + ' ms' : d.alive ? 'alive' : '\u2014'}</td>${netflowEnabled ? html`<td>${self._bytes(d.total_octets)}</td>` : ''}</tr><tr class="detail-row" id="${id}" style="display:none"><td colspan="${colCount}">${self._hostDetail(d)}</td></tr>`;
     });
   },
 

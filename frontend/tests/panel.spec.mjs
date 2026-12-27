@@ -206,6 +206,20 @@ test("map: zooming out scales the layout to fill the screen", async ({ page }) =
   await checkClean(page, errors);
 });
 
+test("hosts: MAC column shows ARP MAC and manufacturer", async ({ page }) => {
+  const { panel, errors } = await openPanel(page, { view: "hosts" });
+  await panel.evaluate((el) => {
+    const dev = el._data.devices.find((d) => d.alive || d.enriched);
+    dev.mac_address = "dc:a7:06:97:bb:b8";
+    dev.manufacturer = "Chengdu KT Electronic HI-TECH Co.,LTD";
+    el._render();
+  });
+  await expect(panel.locator("#hsa-host-thead")).toContainText("MAC");
+  await expect(panel.locator("#hsa-host-tbody")).toContainText("dc:a7:06:97:bb:b8");
+  await expect(panel.locator("#hsa-host-tbody")).toContainText("Chengdu KT Electronic");
+  await checkClean(page, errors);
+});
+
 test("hosts: expand a row and open the rename editor", async ({ page }) => {
   const { panel, errors } = await openPanel(page, { view: "hosts" });
   await panel.locator('tr.expandable[data-ip="192.168.1.10"]').click();
