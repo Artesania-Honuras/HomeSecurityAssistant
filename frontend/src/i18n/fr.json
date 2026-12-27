@@ -245,6 +245,7 @@
     "map.live_load": "Indice de charge live",
     "hosts.page_title": "Hôtes réseau",
     "hosts.alive_suffix": "actifs",
+    "hosts.total_suffix": "total",
     "hosts.filter_placeholder": "Filtrer par IP, nom, rôle…",
     "hosts.no_match": "Aucun hôte ne correspond au filtre",
     "hosts.col_name": "Nom",

@@ -245,6 +245,7 @@
     "map.live_load": "Live-Lastindex",
     "hosts.page_title": "Netzwerk-Hosts",
     "hosts.alive_suffix": "aktiv",
+    "hosts.total_suffix": "gesamt",
     "hosts.filter_placeholder": "Nach IP, Name, Rolle filtern…",
     "hosts.no_match": "Keine Hosts entsprechen dem Filter",
     "hosts.col_name": "Name",

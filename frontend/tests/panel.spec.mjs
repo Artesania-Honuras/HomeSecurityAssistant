@@ -220,10 +220,25 @@ test("hosts: MAC column shows ARP MAC and manufacturer", async ({ page }) => {
   await checkClean(page, errors);
 });
 
+test("hosts: shows offline devices from inventory", async ({ page }) => {
+  const { panel, errors } = await openPanel(page, { view: "hosts" });
+  await panel.evaluate((el) => {
+    const dev = el._data.devices.find((d) => d.alive || d.enriched);
+    dev.alive = false;
+    dev.enriched = false;
+    dev.display_name = "Equipo sin respuesta";
+    el._render();
+  });
+  await expect(panel.locator("#hsa-host-tbody")).toContainText("Equipo sin respuesta");
+  const title = await panel.locator(".view-header h1").innerText();
+  expect(title).toContain(" / ");
+  await checkClean(page, errors);
+});
+
 test("hosts: expand a row and open the rename editor", async ({ page }) => {
   const { panel, errors } = await openPanel(page, { view: "hosts" });
   await panel.locator('tr.expandable[data-ip="192.168.1.10"]').click();
-  await expect(panel.locator(".host-detail-wrap").first()).toBeVisible();
+  await expect(panel.locator("#hsa-dr-192-168-1-10 .host-detail-wrap")).toBeVisible();
   await snap(page, "hosts-expanded");
   await panel.locator('[data-editname="192.168.1.12"]').click();
   await expect(panel.locator("#hsa-editor-modal")).toBeVisible();

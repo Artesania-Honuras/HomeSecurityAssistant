@@ -45,10 +45,11 @@ export const hostsMethods = {
 
   _viewHosts() {
     var displayDevices = (this._data && this._data.devices || []).filter(function (d) {
-      return d.alive || d.enriched;
+      return !!d.ip;
     });
     var cnt = displayDevices.length;
-    return html`<div><div class="view-header"><h1>${this._t('hosts.page_title', 'Network Hosts')} <span class="dim">(${cnt} ${this._t('hosts.alive_suffix', 'alive')})</span></h1><input id="hsa-host-filter" class="search-bar" type="search" placeholder="${this._t('hosts.filter_placeholder', 'Filter by IP, name, role…')}" value="${this._hostFilter}"></div><div class="card table-card"><table class="data-table"><thead id="hsa-host-thead">${this._hostThead()}</thead><tbody id="hsa-host-tbody">${this._hostRows()}</tbody></table></div></div>`;
+    var aliveCnt = displayDevices.filter(function (d) { return !!d.alive; }).length;
+    return html`<div><div class="view-header"><h1>${this._t('hosts.page_title', 'Network Hosts')} <span class="dim">(${aliveCnt} ${this._t('hosts.alive_suffix', 'alive')} / ${cnt} ${this._t('hosts.total_suffix', 'total')})</span></h1><input id="hsa-host-filter" class="search-bar" type="search" placeholder="${this._t('hosts.filter_placeholder', 'Filter by IP, name, role…')}" value="${this._hostFilter}"></div><div class="card table-card"><table class="data-table"><thead id="hsa-host-thead">${this._hostThead()}</thead><tbody id="hsa-host-tbody">${this._hostRows()}</tbody></table></div></div>`;
   },
 
   _hostRows() {
@@ -57,7 +58,7 @@ export const hostsMethods = {
     var colCount = netflowEnabled ? 9 : 8;
     var q = this._hostFilter.toLowerCase();
     var devices = (this._data && this._data.devices || []).filter(function (d) {
-      if (!d.alive && !d.enriched) return false;
+      if (!d.ip) return false;
       return !q || (d.ip || '').indexOf(q) >= 0 || (d.display_name || '').toLowerCase().indexOf(q) >= 0 || (d.hostname || '').toLowerCase().indexOf(q) >= 0 || (d.mac_address || '').toLowerCase().indexOf(q) >= 0 || (d.manufacturer || '').toLowerCase().indexOf(q) >= 0 || (d.probable_role || '').indexOf(q) >= 0;
     });
     if (!devices.length) return html`<tr><td colspan="${colCount}"><div class="empty-state"><div class="empty-icon">🔍</div><p>${this._t('hosts.no_match', 'No hosts match the filter')}</p></div></td></tr>`;

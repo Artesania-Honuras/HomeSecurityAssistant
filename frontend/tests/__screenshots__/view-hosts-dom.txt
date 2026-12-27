@@ -89,7 +89,7 @@
       <h1>
         #Network Hosts 
         <span class=dim>
-          #(5 alive)
+          #(5 alive / 14 total)
       <input class=search-bar id=hsa-host-filter placeholder=Filter by IP, name, role… type=search value=>
     <div class=card table-card>
       <table class=data-table>
@@ -123,6 +123,116 @@
               #Traffic
               <span class=sort-arrow>
         <tbody id=hsa-host-tbody>
+          <tr class=expandable data-ip=192.168.1.1>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.1
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.1>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.1 title=Click to change role>
+                <option value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option value=nas_or_desktop>
+                  #nas or desktop
+                <option selected= value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #53
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #0 B
+          <tr class=detail-row id=hsa-dr-192-168-1-1 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.1
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #0
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #0 B
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #0
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
           <tr class=expandable data-ip=192.168.1.10>
             <td>
               <span style=color: rgb(255, 77, 109); font-size: 8px;>
@@ -945,3 +1055,883 @@
                       #Telnet service transmits credentials in cleartext and is frequently targeted by botnets.
                     <div class=fix-hint>
                       #Fix: Disable Telnet and switch to SSH. If device requires Telnet, isolate it on a dedicated VLAN.
+          <tr class=expandable data-ip=192.168.1.15>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.15
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.15>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.15 title=Click to change role>
+                <option selected= value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option value=nas_or_desktop>
+                  #nas or desktop
+                <option value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #—
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #121.7 KB
+          <tr class=detail-row id=hsa-dr-192-168-1-15 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.15
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #3
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #121.7 KB
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #2
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
+          <tr class=expandable data-ip=192.168.1.16>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.16
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.16>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.16 title=Click to change role>
+                <option selected= value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option value=nas_or_desktop>
+                  #nas or desktop
+                <option value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #—
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #141.2 KB
+          <tr class=detail-row id=hsa-dr-192-168-1-16 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.16
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #3
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #141.2 KB
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #2
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
+          <tr class=expandable data-ip=192.168.1.17>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.17
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.17>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.17 title=Click to change role>
+                <option selected= value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option value=nas_or_desktop>
+                  #nas or desktop
+                <option value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #—
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #752.8 KB
+          <tr class=detail-row id=hsa-dr-192-168-1-17 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.17
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #151
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #752.8 KB
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #1
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
+          <tr class=expandable data-ip=192.168.1.18>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.18
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.18>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.18 title=Click to change role>
+                <option selected= value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option value=nas_or_desktop>
+                  #nas or desktop
+                <option value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #—
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #76.5 MB
+          <tr class=detail-row id=hsa-dr-192-168-1-18 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.18
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #3
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #76.5 MB
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #2
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
+          <tr class=expandable data-ip=192.168.1.19>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.19
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.19>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.19 title=Click to change role>
+                <option selected= value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option value=nas_or_desktop>
+                  #nas or desktop
+                <option value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #—
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #195.8 KB
+          <tr class=detail-row id=hsa-dr-192-168-1-19 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.19
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #2
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #195.8 KB
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #1
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
+          <tr class=expandable data-ip=192.168.1.20>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.20
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.20>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.20 title=Click to change role>
+                <option value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option selected= value=nas_or_desktop>
+                  #nas or desktop
+                <option value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #1, 2, 3, 4, 5, 6
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #215.3 KB
+          <tr class=detail-row id=hsa-dr-192-168-1-20 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.20
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #2
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #215.3 KB
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #1
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
+          <tr class=expandable data-ip=192.168.1.21>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.21
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.21>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.21 title=Click to change role>
+                <option selected= value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option value=nas_or_desktop>
+                  #nas or desktop
+                <option value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #—
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #234.9 KB
+          <tr class=detail-row id=hsa-dr-192-168-1-21 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.21
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #2
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #234.9 KB
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #1
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
+          <tr class=expandable data-ip=192.168.1.30>
+            <td>
+              <span style=color: rgb(74, 90, 114); font-size: 8px;>
+                #●
+              <span class=ip>
+                #192.168.1.30
+            <td>
+              <span class=dim>
+                #—
+              <button class=btn data-editname=192.168.1.30>
+                #Rename
+            <td>
+              <span class=dim>
+                #—
+            <td>
+              <span style=font-size: 11px;>
+                #—
+            <td>
+              <select class=role-select data-roleip=192.168.1.30 title=Click to change role>
+                <option selected= value=unknown>
+                  #unknown
+                <option value=camera>
+                  #camera
+                <option value=printer>
+                  #printer
+                <option value=media_device>
+                  #media device
+                <option value=mobile_device>
+                  #mobile device
+                <option value=nas_or_desktop>
+                  #nas or desktop
+                <option value=dns_or_gateway>
+                  #dns or gateway
+                <option value=linux_host>
+                  #linux host
+                <option value=web_service>
+                  #web service
+                <option value=iot_device>
+                  #iot device
+                <option value=__custom__>
+                  #custom…
+            <td style=font-size: 11px; font-family: monospace;>
+              #—
+            <td>
+              <span class=dim>
+                #—
+            <td style=font-variant-numeric: tabular-nums;>
+              #—
+            <td>
+              #4.0 KB
+          <tr class=detail-row id=hsa-dr-192-168-1-30 style=display: none;>
+            <td colspan=9>
+              <div class=host-detail-wrap>
+                <div>
+                  <div class=health-row>
+                    <span class=health-label>
+                      #IP
+                    <span class=health-value>
+                      #192.168.1.30
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Hostname
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #MAC
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Manufacturer
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #OS
+                    <span class=health-value>
+                      #—
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Ping
+                    <span class=health-value>
+                      #no response
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Flows
+                    <span class=health-value>
+                      #1
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Traffic
+                    <span class=health-value>
+                      #4.0 KB
+                  <div class=health-row>
+                    <span class=health-label>
+                      #External peers
+                    <span class=health-value>
+                      #1
+                  <div class=health-row>
+                    <span class=health-label>
+                      #Last seen
+                    <span class=health-value>
+                      #just now
+                <div>
+                  <div class=empty-state style=margin-top: 20px;>
+                    <div class=empty-icon>
+                      #✓
+                    <p>
+                      #No vulnerabilities detected
