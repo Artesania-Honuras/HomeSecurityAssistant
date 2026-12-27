@@ -353,6 +353,26 @@ test("settings: stale dirty flag is cleared by DOM comparison", async ({ page })
   await checkClean(page, errors);
 });
 
+test("settings: inputs disable browser autofill", async ({ page }) => {
+  const { panel, errors } = await openPanel(page, { view: "settings" });
+  await expect(panel.locator("#hsa-setting-dns_overrides")).toBeVisible();
+  const attrs = await panel.evaluate((el) => {
+    const root = el.shadowRoot;
+    const text = root.getElementById("hsa-setting-dns_overrides");
+    const password = root.getElementById("hsa-setting-virustotal_api_key");
+    const number = root.getElementById("hsa-setting-scan_port_threshold");
+    const checkbox = root.getElementById("hsa-setting-enable_netflow_listener");
+    return {
+      text: text && text.getAttribute("autocomplete"),
+      password: password && password.getAttribute("autocomplete"),
+      number: number && number.getAttribute("autocomplete"),
+      checkbox: checkbox && checkbox.getAttribute("autocomplete"),
+    };
+  });
+  expect(attrs).toEqual({ text: "off", password: "new-password", number: "off", checkbox: "off" });
+  await checkClean(page, errors);
+});
+
 test("settings: save sends payload and clears unsaved state", async ({ page }) => {
   const { panel, errors } = await openPanel(page, { view: "settings", lang: "es" });
   await expect(panel.locator("#hsa-setting-stats_top_n")).toBeVisible();

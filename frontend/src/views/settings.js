@@ -73,13 +73,13 @@ export const settingsMethods = {
         var inputHtml = '';
         if (f.type === 'boolean' || f.type === 'bool') {
           var checked = val === true || val === 'true' || val === 1 || val === '1';
-          inputHtml = html`<input type="checkbox" id="hsa-setting-${f.key}"  ?checked=${checked} style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent)">`;
+          inputHtml = html`<input type="checkbox" id="hsa-setting-${f.key}" autocomplete="off" ?checked=${checked} style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent)">`;
         } else if (f.type === 'number') {
-          inputHtml = html`<input type="number" id="hsa-setting-${f.key}" value="${String(val)}" min=${ifDefined(f.min)} max=${ifDefined(f.max)} style="width:160px;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;padding:4px 8px;font-family:inherit">`;
+          inputHtml = html`<input type="number" id="hsa-setting-${f.key}" autocomplete="off" value="${String(val)}" min=${ifDefined(f.min)} max=${ifDefined(f.max)} style="width:160px;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;padding:4px 8px;font-family:inherit">`;
         } else if (f.type === 'password') {
-          inputHtml = html`<input type="password" id="hsa-setting-${f.key}" value="${String(val)}" style="width:340px;max-width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;padding:4px 8px;font-family:inherit">`;
+          inputHtml = html`<input type="password" id="hsa-setting-${f.key}" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" value="${String(val)}" style="width:340px;max-width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;padding:4px 8px;font-family:inherit">`;
         } else {
-          inputHtml = html`<input type="text" id="hsa-setting-${f.key}" value="${String(val)}" style="width:340px;max-width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;padding:4px 8px;font-family:inherit">`;
+          inputHtml = html`<input type="text" id="hsa-setting-${f.key}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" value="${String(val)}" style="width:340px;max-width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;padding:4px 8px;font-family:inherit">`;
         }
         return html`<div style="display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid rgba(98,232,255,.04)"><div style="flex:0 0 240px;min-width:0"><div style="font-size:12px;font-weight:600;color:var(--text)">${schemaLocale && schemaLocale.labels && schemaLocale.labels[f.key] || f.label}</div>${f.help ? html`<div style="font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4">${schemaLocale && schemaLocale.helps && schemaLocale.helps[f.key] || f.help}</div>` : ''}</div><div style="flex:1;min-width:0">${inputHtml}</div></div>`;
       });
