@@ -346,7 +346,7 @@ class HomeSecurityAssistantPanel extends LitElement {
       }
     }
     var title = this._viewLabel(this._view) || this._t('app.title', 'Security Assistant');
-    return html`<div class="app${this._mobileMenuOpen ? ' mobile-menu-open' : ''}" @click=${this._onClick} @input=${this._onInput} @change=${this._onChange} @keydown=${this._onKeyDown}><header class="mobile-topbar"><button class="mobile-menu-btn" data-mobile-menu-toggle aria-label="Open menu">☰</button><div class="mobile-topbar-title" id="hsa-mobile-title">${title}</div></header><div class="mobile-backdrop" data-mobile-menu-close></div><nav class="sidebar" id="hsa-sidebar">${this._sidebar()}</nav><main class="content" id="hsa-content">${content}</main>${this._editorOpen ? this._editorModal() : nothing}${this._vulnDetail ? this._vulnDetailModal() : nothing}${this._suricataAlertDetail !== null ? this._suricataAlertDetailModal() : nothing}${this._extIPDetail !== null ? this._extIPDetailModal() : nothing}${this._regexDismissOpen ? this._regexDismissModal() : nothing}${this._pendingView ? this._unsavedConfirmModal() : nothing}</div>`;
+    return html`<div class="app${this._mobileMenuOpen ? ' mobile-menu-open' : ''}" @click=${this._onClick} @input=${this._onInput} @change=${this._onChange} @keydown=${this._onKeyDown} @wheel=${this._onSettingsWheel}><header class="mobile-topbar"><button class="mobile-menu-btn" data-mobile-menu-toggle aria-label="Open menu">☰</button><div class="mobile-topbar-title" id="hsa-mobile-title">${title}</div></header><div class="mobile-backdrop" data-mobile-menu-close></div><nav class="sidebar" id="hsa-sidebar">${this._sidebar()}</nav><main class="content" id="hsa-content">${content}</main>${this._editorOpen ? this._editorModal() : nothing}${this._vulnDetail ? this._vulnDetailModal() : nothing}${this._suricataAlertDetail !== null ? this._suricataAlertDetailModal() : nothing}${this._extIPDetail !== null ? this._extIPDetailModal() : nothing}${this._regexDismissOpen ? this._regexDismissModal() : nothing}${this._pendingView ? this._unsavedConfirmModal() : nothing}</div>`;
   }
   updated() {
     // Hooks a view registered while rendering (e.g. the map canvas setup)
@@ -807,6 +807,15 @@ class HomeSecurityAssistantPanel extends LitElement {
     } else if (e.target.hasAttribute('data-dismissed-search')) {
       this._dismissedSearch = e.target.value;
       this._render();
+    }
+  }
+  _onSettingsWheel(e) {
+    // A focused number input changes its value when the page is scrolled with
+    // the wheel, silently marking Settings dirty. Blur it and keep the scroll.
+    if (e.target && e.target.id && e.target.id.indexOf('hsa-setting-') === 0 && e.target.type === 'number') {
+      if (this.shadowRoot && this.shadowRoot.activeElement === e.target) {
+        e.target.blur();
+      }
     }
   }
   _onChange(e) {

@@ -354,6 +354,23 @@ test("settings: edit, save and unsaved-changes guard", async ({ page }) => {
   await checkClean(page, errors);
 });
 
+test("settings: clicking and scrolling does not mark changes", async ({ page }) => {
+  const { panel, errors } = await openPanel(page, { view: "settings" });
+  const num = panel.locator("#hsa-setting-scan_port_threshold");
+  await expect(num).toBeVisible();
+  const before = await num.inputValue();
+  await num.click();
+  await page.mouse.wheel(0, 120);
+  await expect(num).toHaveValue(before);
+  expect(await panel.evaluate((el) => el._settingsDirty)).toBe(false);
+  await panel.locator("#hsa-setting-netflow_allowed_exporters").click();
+  await panel.locator(".view-header h1").click();
+  await panel.locator('.nav-item[data-view="overview"]').click();
+  await expect(panel.locator("#hsa-unsaved-modal")).toHaveCount(0);
+  await expect(panel.locator('.nav-item.active[data-view="overview"]')).toBeVisible();
+  await checkClean(page, errors);
+});
+
 test("mobile layout and menu", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { panel, errors } = await openPanel(page);
