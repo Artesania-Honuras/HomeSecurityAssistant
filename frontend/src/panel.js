@@ -296,10 +296,19 @@ class HomeSecurityAssistantPanel extends LitElement {
     var suricataEnabled = this._data && this._data.suricata_stats && this._data.suricata_stats.running || false;
     if (!suricataEnabled && v === 'suricata') v = 'overview';
     if (v === this._view) return;
-    if (this._view === 'settings' && v !== 'settings' && this._settingsDirty) {
-      this._pendingView = v;
-      this._render();
-      return;
+    if (this._view === 'settings' && v !== 'settings') {
+      if (typeof this._settingsHasRealDifferences === 'function') {
+        this._settingsDirty = this._settingsHasRealDifferences();
+        if (!this._settingsDirty) {
+          this._settingsDraft = {};
+          this._unregisterBeforeUnload();
+        }
+      }
+      if (this._settingsDirty) {
+        this._pendingView = v;
+        this._render();
+        return;
+      }
     }
     if (v === 'settings') this._registerBeforeUnload();else this._unregisterBeforeUnload();
     this._stopMap();

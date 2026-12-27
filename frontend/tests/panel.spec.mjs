@@ -338,6 +338,21 @@ test("recommendations: expand a card", async ({ page }) => {
   await checkClean(page, errors);
 });
 
+test("settings: stale dirty flag is cleared by DOM comparison", async ({ page }) => {
+  const { panel, errors } = await openPanel(page, { view: "settings" });
+  await expect(panel.locator("#hsa-setting-stats_top_n")).toBeVisible();
+  await panel.evaluate((el) => {
+    el._settingsDraft = {};
+    el._settingsDirty = true;
+    el._render();
+  });
+  await panel.locator('.nav-item[data-view="overview"]').click();
+  await expect(panel.locator("#hsa-unsaved-modal")).toHaveCount(0);
+  await expect(panel.locator('.nav-item.active[data-view="overview"]')).toBeVisible();
+  expect(await panel.evaluate((el) => el._settingsDirty)).toBe(false);
+  await checkClean(page, errors);
+});
+
 test("settings: edit, save and unsaved-changes guard", async ({ page }) => {
   const { panel, errors } = await openPanel(page, { view: "settings" });
   await expect(panel.locator("#hsa-setting-stats_top_n")).toBeVisible();

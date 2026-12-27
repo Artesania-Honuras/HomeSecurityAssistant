@@ -17,6 +17,9 @@ export const settingsMethods = {
         self._settingsData = d;
         self._settingsLoading = false;
         self._settingsRetries = 0;
+        self._settingsDraft = {};
+        self._settingsDirty = false;
+        self._unregisterBeforeUnload();
         self._render();
       }).catch(function (e) {
         self._settingsLoading = false;
@@ -100,6 +103,31 @@ export const settingsMethods = {
       }
     }
     return '';
+  },
+
+  _settingsHasRealDifferences() {
+    var root = this.shadowRoot;
+    var data = this._settingsData || {};
+    if (!root || !data.config || !data.schema) return false;
+    for (var i = 0; i < data.schema.length; i++) {
+      var fields = data.schema[i].fields || [];
+      for (var j = 0; j < fields.length; j++) {
+        var field = fields[j];
+        var input = root.getElementById('hsa-setting-' + field.key);
+        if (!input) continue;
+        var original = this._settingsOriginalValue(field.key);
+        var changed;
+        if (field.type === 'boolean' || field.type === 'bool') {
+          changed = !!input.checked !== !!original;
+        } else if (field.type === 'number') {
+          changed = Number(input.value) !== Number(original);
+        } else {
+          changed = String(input.value) !== String(original);
+        }
+        if (changed) return true;
+      }
+    }
+    return false;
   },
 
   _settingsTrackValue(key, value) {
