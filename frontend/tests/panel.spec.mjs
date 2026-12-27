@@ -353,6 +353,17 @@ test("settings: stale dirty flag is cleared by DOM comparison", async ({ page })
   await checkClean(page, errors);
 });
 
+test("settings: save sends payload and clears unsaved state", async ({ page }) => {
+  const { panel, errors } = await openPanel(page, { view: "settings", lang: "es" });
+  await expect(panel.locator("#hsa-setting-stats_top_n")).toBeVisible();
+  await panel.locator("[data-settings-save]").click();
+  await expect.poll(() => page.evaluate(() => {
+    return window.__calls.find((c) => c.path === "homesec/settings/save")?.body || null;
+  })).toBeTruthy();
+  await expect.poll(() => panel.evaluate((el) => ({ dirty: el._settingsDirty, draft: el._settingsDraft || {} }))).toEqual({ dirty: false, draft: {} });
+  await checkClean(page, errors);
+});
+
 test("settings: edit, save and unsaved-changes guard", async ({ page }) => {
   const { panel, errors } = await openPanel(page, { view: "settings" });
   await expect(panel.locator("#hsa-setting-stats_top_n")).toBeVisible();

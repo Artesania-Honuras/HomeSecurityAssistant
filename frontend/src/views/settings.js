@@ -176,7 +176,10 @@ export const settingsMethods = {
         }
       });
     });
+    var saveButton = root && root.querySelector('[data-settings-save]');
+    if (saveButton) saveButton.disabled = true;
     this._hass.callApi('POST', 'homesec/settings/save', payload).then(function () {
+      if (saveButton) saveButton.disabled = false;
       self._settingsMsg = self._t('settings.saved_reload', 'Settings saved. Changes are applied in a moment (some require a short integration reload).');
       self._settingsMsgType = 'ok';
       self._settingsDraft = {};
@@ -189,6 +192,7 @@ export const settingsMethods = {
       }
       self._render();
     }).catch(function (e) {
+      if (saveButton) saveButton.disabled = false;
       var msg;
       if (typeof e === 'string') {
         msg = e;
